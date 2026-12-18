@@ -59,6 +59,39 @@ standard one; the other two are generated from the same recipe in
 | `xcyos-kernel-v3` | `-march=x86-64-v3` (AVX2) | Zen 1 and newer, Haswell and newer |
 | `xcyos-kernel-znver5` | `-march=znver5` | Zen 5 only |
 
+### Which build for which CPU
+
+| CPU | works | recommended |
+|---|---|---|
+| Zen 5 (Ryzen 9000, 9950X3D) | all three | `xcyos-kernel-znver5` where it is built; otherwise the standard build, which carries the Zen 5 tuning |
+| Zen 4 (Ryzen 7000) | standard and v3 | `xcyos-kernel-v3`; the standard build works fully as well |
+| Zen 1 to Zen 3, Intel Haswell and newer | standard and v3 | `xcyos-kernel-v3` |
+| any other 64-bit x86 CPU | standard | standard |
+
+**The standard build works fully on Zen 4, and on every other 64-bit x86
+CPU.** "Tuned for Zen 5" means `-mtune=znver5`: the compiler orders and
+aligns the code for Zen 5, but it may only use the instructions of the
+x86-64 baseline, which every such CPU has. That is checked, not assumed:
+the configuration the package was built with says
+`CONFIG_X86_64_VERSION=1`, `CONFIG_GENERIC_CPU=y` and
+`# CONFIG_X86_NATIVE_CPU is not set`
+([`config/config-7.3.9-xcyos_1`](config/config-7.3.9-xcyos_1)), and the
+build stops if a native setting leaks into the standard build. Every
+feature in the table above (BORE, sched_ext, amd-pstate, preferred cores,
+the 3D V-Cache driver, NTSYNC and the rest) is a kernel feature, not a
+Zen 5 one, and is the same on Zen 4. Only the Zen 5 TLB patch does
+nothing there, because it reads a value only Zen 5 reports.
+
+`xcyos-kernel-znver5` does **not** run on Zen 4 or older: it uses
+instructions only Zen 5 has.
+
+What is tested and what is not: 7.3.9-xcyos_1 was installed and booted
+in the xcyOS lab on a Ryzen 9 9950X3D host (Zen 5), standard and v3. It
+has not been booted on Zen 4 hardware; that it works there follows from
+the instruction set above. How much the tuning and the v3 instruction set
+are worth has not been measured on either generation, so the
+recommendation follows the design, not a benchmark.
+
 ## Installing a release
 
 On xcyOS or Void Linux (x86_64, glibc), from the directory with the two
