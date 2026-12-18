@@ -94,13 +94,42 @@ recommendation follows the design, not a benchmark.
 
 ## Installing a release
 
-On xcyOS or Void Linux (x86_64, glibc), from the directory with the two
-packages of a release:
+The packages are for Void Linux on x86_64 with glibc, stock Void as much
+as xcyOS: they depend on nothing of xcyOS. From the directory with the
+two packages of a release:
 
 ```sh
+sha256sum -c SHA256SUMS
 xbps-rindex -a *.xbps
-xbps-install --repository=$PWD xcyos-kernel xcyos-kernel-headers
+sudo xbps-install --repository=$PWD xcyos-kernel xcyos-kernel-headers
 ```
+
+The kernel installs **beside** Void's own `linux` kernel and replaces
+nothing: the stock kernel stays installed and stays in the boot menu, so
+there is always a kernel to go back to. Void's own hooks do the rest, as
+for any Void kernel: dracut builds `initramfs-7.3.9-xcyos_1.img`, and the
+GRUB hook adds the entry. `xcyos-kernel-headers` is only needed for
+out-of-tree modules (DKMS); it brings clang and lld, because the kernel
+is built with them and a module must be built the same way.
+
+Going back:
+
+```sh
+sudo xbps-remove xcyos-kernel xcyos-kernel-headers
+sudo vkpurge rm 7.3.9-xcyos_1
+```
+
+As with every Void kernel, removing the package leaves the kernel's files
+in `/boot` and its modules in place; `vkpurge` removes them. Reboot into
+the stock kernel before removing the one that is running.
+
+What is verified for stock Void, and what is not yet: in a clean Void
+root (today's `base-system`, kernel 6.18 beside it) the two packages
+installed with dependencies from Void's repository only, the dracut hook
+built the initramfs, the modules load path was right, and the removal
+with `vkpurge` left the stock kernel alone (2026-12-18). Not verified
+yet: a boot of this kernel on an installed stock Void, a DKMS build (the
+NVIDIA driver) on stock Void, and musl Void, which needs its own build.
 
 The packages are signed with the xcyOS key (the `.sig2` files); the
 SHA-256 of each file is in the release notes and in `SHA256SUMS`.
