@@ -1,0 +1,3 @@
+# tool state of the editor helpers, never part of the recipe
+.kyber/
+.claude/
