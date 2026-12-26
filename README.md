@@ -2,11 +2,25 @@
 
 The Linux kernel of [xcyOS](https://github.com/xcyOS), built for Void
 Linux, and the place where its optimisations are tried out. This
-repository holds the recipe the kernel is built from, a small package of
-runtime settings to go with it, and, as releases, the built packages.
+repository holds the recipe the kernel is built from and a small package of
+runtime settings to go with it.
 
-Current: **7.3.9-xcyos_2** (standard build), on the CachyOS source tree
-`cachyos-7.3.9-1`. It installs on stock Void as well as on xcyOS.
+**The current recipe is in [`recipe/`](recipe): Linux 7.3.10**, on the
+CachyOS source tree `cachyos-7.3.10-1`. It is a copy, written from the xcyOS
+source tree by `oxcy export kernel`; a change made there by hand is lost at the
+next one. It builds two kernels from one template:
+
+| package | compiled for | runs on |
+|---|---|---|
+| `linux-xcyos` | the x86-64 baseline, tuned for Zen 5 (`-mtune=znver5`) | every 64-bit x86 CPU |
+| `linux-xcyos-zen` | `-march=znver4 -mtune=znver5` | Zen 4 and Zen 5 |
+
+No packages of it are published yet.
+
+Everything outside `recipe/` is the earlier **7.3.9-xcyos_2**, under its old
+package names (`xcyos-kernel`), kept for its review of every patch and as the
+place for experiments. The rest of this page describes that version, and its
+packages are no longer offered as releases.
 
 Contents: [what it is](#what-it-is) ·
 [where every part comes from](#where-every-part-comes-from) ·
@@ -221,8 +235,7 @@ What each one does, and why the others were not taken, is in
 ## Builds
 
 The same kernel is built three ways. This repository carries the
-standard one; the other two are generated from the same recipe in
-[xcyOS/pkgs](https://github.com/xcyOS/pkgs).
+standard one; the other two were generated from the same recipe.
 
 | build | compiled for | runs on |
 |---|---|---|
@@ -336,16 +349,16 @@ cd /path/to/void-packages
 ./xbps-src pkg xcyos-kernel-tuning
 ```
 
-On xcyOS the toolchain does the same with `xcy sync kernel` (resolve the
+On xcyOS the toolchain does the same with `oxcy sync kernel` (resolve the
 newest source, apply every patch for real, write `upstream.env`) and
-`xcy build`. [`docs/KERNEL.md`](docs/KERNEL.md) describes the whole flow.
+`oxcy build`. [`docs/KERNEL.md`](docs/KERNEL.md) describes the whole flow.
 
 ## Experiments
 
 An experiment is a branch: a change to `xcyos-tweaks.cfg`, a patch in
 `files/patches/` with its line in `patchsets.list`, a compiler flag in
 the template, or a value in the tuning package. A change is kept on a
-measurement, before and after, on the same machine (`xcy bench`, and the
+measurement, before and after, on the same machine (`oxcy bench`, and the
 suite in `/usr/share/xcyos/perf` on an installed xcyOS), never on
 expectation. Candidates that are open: an AutoFDO profile, the znver5
 build against the standard one on Zen 5, a Zen 4 build, the deferred
