@@ -1,3 +1,5 @@
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/still/banner.svg"><img src="assets/banner.svg" alt="kernel: one recipe, two kernels" width="100%"></picture></p>
+
 # xcyOS kernel
 
 The Linux kernel of [xcyOS](https://github.com/xcyOS), built for Void
@@ -10,14 +12,20 @@ CachyOS source tree `cachyos-7.3.10-1`. It is a copy, written from the xcyOS
 source tree by `oxcy export kernel`; a change made there by hand is lost at the
 next one. It builds two kernels from one template:
 
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/still/builds.svg"><img src="assets/builds.svg" alt="linux-xcyos runs on every 64-bit x86 processor; linux-xcyos-zen is compiled for Zen 4 and Zen 5; the installer picks by the processor flags" width="100%"></picture></p>
+
 | package | compiled for | runs on |
 |---|---|---|
 | `linux-xcyos` | the x86-64 baseline, tuned for Zen 5 (`-mtune=znver5`) | every 64-bit x86 CPU |
 | `linux-xcyos-zen` | `-march=znver4 -mtune=znver5` | Zen 4 and Zen 5 |
 
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/still/recipe.svg"><img src="assets/recipe.svg" alt="What the kernel is made of: Linux stable, the CachyOS tree, BORE, dkms-clang, the Omarchy picks, our configuration and flags" width="100%"></picture></p>
+
 No packages of it are published yet.
 
-Everything outside `recipe/` is the earlier **7.3.9-xcyos_2**, under its old
+## The earlier version
+
+Everything outside `recipe/` and `assets/` is the earlier **7.3.9-xcyos_2**, under its old
 package names (`xcyos-kernel`), kept for its review of every patch and as the
 place for experiments. The rest of this page describes that version, and its
 packages are no longer offered as releases.
