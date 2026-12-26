@@ -474,6 +474,8 @@ do_install() {
         (
                 cd ${DESTDIR}
                 export DESTDIR
+                # mv-debug's zstd takes this level: a build pays it once, each module is smaller installed and on the ISO
+                export ZSTD_CLEVEL=19
                 export SIGN_FILE="${XBPS_WRAPPERDIR}/sign-file sha512 ${wrksrc}/certs/signing_key.pem ${wrksrc}/certs/signing_key.x509"
                 find ./ -name '*.ko' -print0 | \
                         xargs -0r -n1 -P ${XBPS_MAKEJOBS} ${_BASE_FILES}/mv-debug
