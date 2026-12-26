@@ -276,7 +276,7 @@ only Zen 5 reports.
 instructions only Zen 5 has.
 
 What is tested and what is not: 7.3.9 was installed and booted in the
-xcyOS lab on a Ryzen 9 9950X3D host (Zen 5), standard and v3. It has
+xcyOS lab on a Zen 5 host, standard and v3. It has
 not been booted on Zen 4 or Intel hardware; that it works there follows
 from the instruction set above. How much the tuning and the v3
 instruction set are worth has not been measured on either generation, so
@@ -289,7 +289,6 @@ as xcyOS: they depend on nothing of xcyOS. From the directory with the
 packages of a release:
 
 ```sh
-sha256sum -c SHA256SUMS
 xbps-rindex -a *.xbps
 sudo xbps-install --repository=$PWD xcyos-kernel xcyos-kernel-headers
 ```
@@ -322,8 +321,7 @@ kernel alone. Not verified yet: a boot of this kernel on an installed
 stock Void, a DKMS build (the NVIDIA driver) on stock Void, and musl
 Void, which needs its own build.
 
-The packages are signed with the xcyOS key (the `.sig2` files); the
-SHA-256 of each file is in the release notes and in `SHA256SUMS`.
+The packages were signed with the xcyOS key (the `.sig2` files).
 
 ## Runtime settings: xcyos-kernel-tuning
 
@@ -359,7 +357,8 @@ cd /path/to/void-packages
 
 On xcyOS the toolchain does the same with `oxcy sync kernel` (resolve the
 newest source, apply every patch for real, write `upstream.env`) and
-`oxcy build`. [`docs/KERNEL.md`](docs/KERNEL.md) describes the whole flow.
+`oxcy build`. [`docs/KERNEL.md`](docs/KERNEL.md) describes the flow of
+this earlier version.
 
 ## Experiments
 
@@ -372,8 +371,10 @@ expectation. Candidates that are open: an AutoFDO profile, the znver5
 build against the standard one on Zen 5, a Zen 4 build, the deferred
 Omarchy series once they have upstream review.
 
-## Licences
+## Licence
 
 The recipe (templates, configuration fragment, settings) is
 BSD-2-Clause, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The kernel and
-every patch to it are GPL-2.0-only, as Linux is.
+every patch to it are GPL-2.0-only, as Linux is, see
+[LICENSE-GPL-2.0](LICENSE-GPL-2.0); each patch keeps its authors' copyright.
+The drawings are GPL-3.0-or-later.

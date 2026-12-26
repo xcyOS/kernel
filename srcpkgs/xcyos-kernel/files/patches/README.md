@@ -10,13 +10,15 @@
 #
 # Expected contents after a successful sync (default scheduler):
 #   0001-bore-cachy.patch   (CachyOS/kernel-patches 7.3/sched — verified
-#                            present, pass 3; BORE 7.0.0, Piotr Gorski's
-#                            BORE-as-tuned-by-CachyOS. Standalone upstream:
-#                            firelzrd/bore-scheduler — current 7.0.0 stable /
-#                            7.0.1 testing, patches for 6.12/6.18/7.2/7.3/7.4)
+#                            present, pass 3; BORE 7.0.2, by Masahito Suzuki
+#                            (firelzrd/bore-scheduler), rebased by CachyOS
+#                            and signed off by Peter Jung)
 #   dkms-clang.patch        (CachyOS/kernel-patches 7.3/misc — verified
 #                            present; keeps DKMS modules buildable against
 #                            Clang/ThinLTO kernels — what NVIDIA DKMS needs)
+#   x-omarchy-*.patch       (five picks from omacom/omarchy-pkgs, commit
+#                            84ae45aa, pkgbuilds/linux-omarchy, there without
+#                            the x-omarchy- prefix; no author is named)
 #
 # With XCYOS_SCHED=prjc the scheduler patch becomes 0001-prjc-cachy.patch
 # (7.3/sched — verified present; the PRJC PDS/BMQ alternative). A PRJC build
@@ -31,7 +33,7 @@
 # We deliberately consume ONLY the scheduler patch + dkms-clang.patch; the
 # rest of the "sauce" is already inside the pre-patched tarball.
 #
-# DO NOT commit these files (.gitignore keeps them out). The xcyOS hardware
+# The patches are committed here with the 7.3.9 recipe. The xcyOS hardware
 # quirk layer (future) goes into this directory too, but only as patches we
 # author and maintain. Locked flavors (xcyos-kernel-znver5) link their
 # patches/ here (`xcy flavor new` creates the link), so one sync serves all.

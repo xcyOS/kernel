@@ -1,37 +1,38 @@
 xcyOS/kernel
-Copyright (c) 2026, the xcyOS Project
+Copyright (c) 2026 xCy and the xcyOS contributors (https://os.xcy.cx)
 
 What is in this repository, and under which terms
 --------------------------------------------------
 
-* srcpkgs/, common/   xbps-src templates and their files, written for
-                      xcyOS: BSD-2-Clause (LICENSE), as Void's own are.
-                      Each template fetches its software at build time;
-                      that software keeps its own licence, named in the
-                      template's `license=` line.
+* recipe/ (the current recipe) and srcpkgs/ (the earlier 7.3.9): xbps-src
+  templates and their files, BSD-2-Clause (LICENSE), as Void's own are.
+  The kernel templates are adapted from void-packages, srcpkgs/linux6.18
+  and srcpkgs/linux7.3 (COPYING.void-packages). A template fetches its
+  software at build time; that software keeps its own licence, named in
+  the template's `license=` line.
+* assets/: the drawings are GPL-3.0-or-later
+  (https://www.gnu.org/licenses/gpl-3.0.html). Their letters are outlines
+  of the fonts Geist, Geist Mono and Doto (OFL-1.1).
 
 Files of others in this tree
 ----------------------------
 
-* srcpkgs/xcyos-kernel/files/patches/0001-bore-cachy.patch and
-  dkms-clang.patch: from CachyOS/kernel-patches. Patches to the Linux
-  kernel: GPL-2.0-only.
+* srcpkgs/xcyos-kernel/files/patches/0001-bore-cachy.patch (BORE, by
+  Masahito Suzuki, rebased by CachyOS) and dkms-clang.patch: from
+  CachyOS/kernel-patches. Patches to the Linux kernel: GPL-2.0-only
+  (LICENSE-GPL-2.0).
 * srcpkgs/xcyos-kernel/files/patches/x-omarchy-*.patch: from
   omacom/omarchy-pkgs (pkgbuilds/linux-omarchy), at the commit named in
-  files/patchsets.list. Patches to the Linux kernel: GPL-2.0-only.
+  files/patchsets.list, where no author is named. Patches to the Linux
+  kernel: GPL-2.0-only (LICENSE-GPL-2.0).
 * srcpkgs/xcyos-kernel/files/x86_64-dotconfig and mv-debug: from
   void-linux/void-packages (srcpkgs/linux7.3/files). BSD-2-Clause, the
-  Void Linux team; the configuration describes a GPL-2.0-only kernel.
-
-Templates adapted from others
------------------------------
-
-* dms: from the Void template its upstream ships (MIT, Avenge Media LLC).
-* noctalia: from a pull request to void-linux/void-packages
-  (BSD-2-Clause).
+  Void Linux team (COPYING.void-packages); the configuration describes a
+  GPL-2.0-only kernel.
 
 Not in this repository
 ----------------------
 
-The source of the `xcy` toolchain (GPL-3.0-or-later). Its package is
-distributed as a binary.
+The source of oxcy, the xcyOS system tool (GPL-3.0-or-later). When its
+packages are published, each has its source beside it, in a -source.tar on
+https://github.com/xcyOS/pkgs/releases.

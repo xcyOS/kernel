@@ -10,9 +10,9 @@
 #
 # Expected contents after a successful sync (default scheduler):
 #   0001-bore-cachy.patch   (CachyOS/kernel-patches 7.3/sched — verified
-#                            present; BORE 7.0.4 at the lock, Piotr Gorski's
-#                            BORE-as-tuned-by-CachyOS. Standalone upstream:
-#                            firelzrd/bore-scheduler)
+#                            present; BORE 7.0.4 at the lock, by Masahito Suzuki
+#                            (firelzrd/bore-scheduler), rebased by CachyOS
+#                            and signed off by Peter Jung)
 #   dkms-clang.patch        (CachyOS/kernel-patches 7.3/misc — verified
 #                            present; keeps DKMS modules buildable against
 #                            Clang/ThinLTO kernels — what NVIDIA DKMS needs)

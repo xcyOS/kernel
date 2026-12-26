@@ -1,5 +1,8 @@
 # The xcyOS kernel
 
+> This page describes the earlier 7.3.9-xcyos_2 recipe; its `xcy` commands are
+> now `oxcy`. The current recipe is in [`recipe/`](../recipe).
+
 `xcyos-kernel` is the CachyOS kernel tree built for Void with Void's own
 `xbps-src`: DKMS, dracut and `vkpurge` work as with any Void kernel. This
 page says what goes into it, where each part is decided, and how a new

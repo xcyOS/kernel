@@ -1,5 +1,8 @@
 # Prospectus: the kernel and a Void-native runtime, checked
 
+> This page describes the earlier 7.3.9-xcyos_2 recipe; its `xcy` commands are
+> now `oxcy`. The current recipe is in [`recipe/`](../recipe).
+
 Where this kernel could go next, for any mix of Intel, AMD and NVIDIA
 hardware and any Wayland compositor, using only what stock Void Linux
 has (runit, eudev, sysctl.d, cgroup v2, Void's own packages).
