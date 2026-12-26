@@ -22,7 +22,7 @@
 # must ALSO swap the template's post_patch marker and the SCHED_BORE symbol
 # assertion — the sync prints a reminder.
 #
-# The complete verified 7.3 directory in CachyOS/kernel-patches (pass 3) is:
+# The complete verified 7.3 directory in CachyOS/kernel-patches is:
 #   sched/ 0001-bore-cachy.patch, 0001-prjc-cachy.patch
 #   misc/  0001-acpi-call.patch, 0001-aufs-7.3-merge-v20260914.patch,
 #          0001-handheld.patch, 0001-rt-i915.patch, dkms-clang.patch,

@@ -15,7 +15,7 @@
 # to judge (an id, a quirk, a fix on a failure path). What is deferred:
 # anything in the data path, the scheduler or memory management that has no
 # description and no upstream review to lean on.
-# Reviewed 2026-12-10 against cachyos-7.3.8-1; linux-omarchy 7.3.6-17.
+# Reviewed: linux-omarchy 7.3.6-17 against cachyos-7.3.8-1.
 
 source omarchy omacom/omarchy-pkgs 84ae45aa5cd3782cd88f7aeaa646e27542d0ae55 pkgbuilds/linux-omarchy master
 

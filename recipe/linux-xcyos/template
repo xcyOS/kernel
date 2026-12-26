@@ -4,7 +4,7 @@
 # Divergences from the Void original are tagged with "# OXCY:" comments.
 # Every divergence is justified in the comments below.
 #
-# Source strategy (verified 2026-11-26, audit pass 3):
+# Source strategy (verified 2026-11-26):
 #   CachyOS publishes NO all/0001-cachyos-base-all.patch for 7.3 -- the "Cachy
 #   Sauce" base (ADIOS, ZSTD updates, AMD P-state fixes, CPU-opt Kconfig
 #   restoration, ntsync plumbing, ...) ships as a PRE-PATCHED, GPG-signed
@@ -29,7 +29,7 @@
 #   a PRJC build must also swap the SCHED_BORE assertion in do_configure
 #   (ADR-006).
 #
-# Micro-arch policy (verified pass 3):
+# Micro-arch policy:
 #   MAINLINE 7.x removed the x86-64 CPU-selection menu from Kconfig.cpu --
 #   only CONFIG_X86_NATIVE_CPU (-march=native) survives upstream; the Makefile
 #   otherwise hardcodes -march=x86-64 -mtune=generic. The CachyOS sauce
@@ -39,13 +39,13 @@
 #   (b) assert X86_NATIVE_CPU is OFF for the portable flavor, and
 #   (c) do all real tuning through KCFLAGS -- deterministic, independent of
 #       sauce contents.
-#   Compiler support (pass 3): -march=znver4 / -mtune=znver5 exist since
+#   Compiler support: -march=znver4 / -mtune=znver5 exist since
 #   GCC 14 and Clang 19. Void ships gcc 14.2.1 and llvm/clang 21 -- both qualify; the
 #   kernel is built with clang anyway (LLVM=1), so the flags ride clang.
 # =============================================================================
 pkgname=linux-xcyos
 version=7.3.10
-revision=8
+revision=9
 _flavor=""                              # OXCY: empty = portable; the zen copy sets "zen"
 _kernver="${version}-xcyos${_flavor:+-${_flavor}}_${revision}"
 short_desc="xcyOS Linux kernel and modules (${version}, BORE + Clang ThinLTO)"
@@ -57,9 +57,9 @@ homepage="https://www.kernel.org"
 # written by `oxcy sync kernel` (there are no defaults: build after a sync;
 # files/upstream.env.example shows the shape), including the sha256 of the
 # tarball the sync's patch gate verified. xbps-src parses a template
-# before FILESDIR is set, so the path is spelled from XBPS_SRCPKGDIR (found
-# on the first Void build: an empty FILESDIR left distfiles empty and the
-# build patched an empty tree), and it always names the BASE kernel, so
+# before FILESDIR is set, so the path is spelled from XBPS_SRCPKGDIR (an
+# empty FILESDIR leaves distfiles empty and the build patches an empty
+# tree), and it always names the BASE kernel, so
 # every flavor shares one files/ (patches included) with nothing to
 # symlink. Tools that source a template outside xbps-src run from the
 # void-packages root: hence the relative fallback.
@@ -151,11 +151,9 @@ _oxcy_probed_polly() {
 # It does not change what is built: ccache hashes the preprocessed source
 # and the compiler itself (CCACHE_COMPILERCHECK=content, set by xbps-src).
 # Every make of this template goes through _oxcy_make, so the compiler is
-# the same word in every phase. Measured 2026-12-10 (linux-xcyos-v3, 16
-# CPUs): 18 min without a cache, 25 min filling it, 8 min from it.
+# the same word in every phase. Measured (16 CPUs, 2026-12-10): 18 min without a cache, 25 min filling it, 8 min from it.
 # (The LTO links are not cached: the 7.3 Makefile passes lld no
-# --thinlto-cache-dir, and a first attempt to link one in found nothing
-# written there.)
+# --thinlto-cache-dir, and one linked in stays empty.)
 _oxcy_make() {
         if [ -n "${XBPS_CCACHE}" ] && command -v ccache >/dev/null 2>&1; then
                 # the build tree's path changes with the kernel version: keep
@@ -248,8 +246,8 @@ do_configure() {
         # OXCY: apply the xcyOS policy fragment (scripts/config directives).
         if [ -f ${_BASE_FILES}/xcyos-tweaks.cfg ]; then
                 # --set-str takes the value without the fragment's quotes:
-                # passed through as words, they became part of the value
-                # and CONFIG_LSM began with the name `"landlock`
+                # passed through as words, they become part of the value
+                # and CONFIG_LSM begins with the name `"landlock`
                 while read -r _op _sym _val; do
                         case "${_op}" in ''|'#'*) continue ;; esac
                         case "${_op}" in
@@ -298,14 +296,11 @@ do_configure() {
 
         # OXCY: hard assertions -- a silently-dropped symbol is a build failure,
         # not a surprise at runtime. Extend this list when you extend the fragment.
-        # SCHED_CLASS_EXT and DEBUG_INFO_BTF are asserted since 2026-12-10: the
-        # old no-debug policy dropped both without a word (xcyos-tweaks.cfg
-        # section 9).
-        # (the hybrid and preferred-core scheduling, both vendors' P-state
-        # drivers, lz4 beside zstd for zram and the DMA-BUF heaps joined the
-        # list on 2026-12-18: a source bump must not drop them unseen; the
-        # seed's slab, usercopy, fortify and lockdown hardening joined with
-        # rev 4, 2026-12-20, so a seed bump cannot drop them either)
+        # SCHED_CLASS_EXT needs DEBUG_INFO_BTF, and a no-debug policy drops both
+        # without a word (xcyos-tweaks.cfg section 9). A source bump must not
+        # drop the hybrid and preferred-core scheduling, both vendors' P-state
+        # drivers, lz4 beside zstd for zram and the DMA-BUF heaps unseen, nor a
+        # seed bump the slab, usercopy, fortify and lockdown hardening.
         for sym in SCHED_BORE LTO_CLANG_THIN NO_HZ_IDLE HZ_1000 PREEMPT LRU_GEN \
                 ZRAM_BACKEND_ZSTD TCP_CONG_BBR NTSYNC AMD_3D_VCACHE IKCONFIG_PROC \
                 DEBUG_INFO_BTF SCHED_CLASS_EXT CGROUP_DMEM RCU_LAZY \
@@ -319,9 +314,8 @@ do_configure() {
                         || msg_error "CONFIG_${sym} missing after olddefconfig - patch layer drift?\n"
         done
         # Every directive of the fragment must hold after olddefconfig: a
-        # misspelt symbol (`--module NOUVEAU` for DRM_NOUVEAU, until
-        # 2026-12-20) or one whose dependency is off was dropped without a
-        # word. GENERIC_CPU is probed above and may be absent.
+        # misspelt symbol (`--module NOUVEAU` for DRM_NOUVEAU) or one
+        # whose dependency is off is dropped without a word. GENERIC_CPU is probed above and may be absent.
         _drift=""
         while read -r _op _sym _val; do
                 case "${_op}" in --enable|--module|--disable|--set-val|--set-str) ;; *) continue ;; esac
