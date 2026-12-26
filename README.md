@@ -7,7 +7,7 @@ Linux, and the place where its optimisations are tried out. This
 repository holds the recipe the kernel is built from and a small package of
 runtime settings to go with it.
 
-**The current recipe is in [`recipe/`](recipe): Linux 7.3.10**, on the
+**The recipe is in [`recipe/`](recipe): Linux 7.3.10**, on the
 CachyOS source tree `cachyos-7.3.10-1`. It is a copy, written from the xcyOS
 source tree by `oxcy export kernel`; a change made there by hand is lost at the
 next one. It builds two kernels from one template:
@@ -21,20 +21,14 @@ next one. It builds two kernels from one template:
 
 <p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/still/recipe.svg"><img src="assets/recipe.svg" alt="What the kernel is made of: Linux stable, the CachyOS tree, BORE, dkms-clang, the Omarchy picks, our configuration and flags" width="100%"></picture></p>
 
-No packages of it are published yet.
-
-## The earlier version
-
-Everything outside `recipe/` and `assets/` is the earlier **7.3.9-xcyos_2**, under its old
-package names (`xcyos-kernel`), kept for its review of every patch and as the
-place for experiments. The rest of this page describes that version, and its
-packages are no longer offered as releases.
+The signed packages are in [xcyOS/pkgs](https://github.com/xcyOS/pkgs/releases),
+each beside its complete source. On xcyOS the installer picks the kernel from
+the processor's flags and `oxcy update` keeps it current.
 
 Contents: [what it is](#what-it-is) ·
 [where every part comes from](#where-every-part-comes-from) ·
 [features, one by one](#features-one-by-one) ·
-[patches](#patches) · [builds and CPUs](#builds) ·
-[installing](#installing-a-release) ·
+[patches](#patches) · [which build for which CPU](#which-build-for-which-cpu) ·
 [runtime settings](#runtime-settings-xcyos-kernel-tuning) ·
 [building](#building-it) · [experiments](#experiments)
 
@@ -55,7 +49,7 @@ top, each of which can be named and checked:
 
 ## Where every part comes from
 
-### From Linux itself (kernel.org stable 7.3.9)
+### From Linux itself (kernel.org stable 7.3.10)
 
 Most of what makes this kernel good is upstream, and only needs to be
 switched on or chosen: sched_ext, the multi-gen LRU, NTSYNC, amd-pstate,
@@ -68,14 +62,14 @@ section below says which choice was made for each.
 [CachyOS](https://github.com/CachyOS/linux) publishes Linux stable with
 its patch set already applied, as a release tarball. That tarball is the
 source this kernel is built from; its SHA-256 is pinned in
-[`upstream.env`](srcpkgs/xcyos-kernel/files/upstream.env). What it gives
-this kernel, checked in the 7.3.9 tree:
+[`upstream.env`](recipe/linux-xcyos/files/upstream.env). What it gives
+this kernel, checked in the CachyOS tree:
 
 | from the CachyOS tree | what it is | used here |
 |---|---|---|
 | ADIOS (`block/adios.c`) | an I/O scheduler that learns each device's latency and orders requests by deadline | the default I/O scheduler |
 | `-O3` as a build option (`CC_OPTIMIZE_FOR_PERFORMANCE_O3`) | upstream offers only `-O2` and `-Os` | on |
-| x86-64 feature levels and CPU choices in Kconfig (`X86_64_VERSION`, `MZEN4`, `X86_NATIVE_CPU`) | compile the kernel for a newer instruction set | level 1 in the standard build; the other builds set theirs with compiler flags instead |
+| x86-64 feature levels and CPU choices in Kconfig (`X86_64_VERSION`, `MZEN4`, `X86_NATIVE_CPU`) | compile the kernel for a newer instruction set | level 1 in `linux-xcyos`; `linux-xcyos-zen` sets its own with compiler flags |
 | more tick rates (500, 600, 750 Hz) | choices between 250 and 1000 | not used: 1000 Hz |
 | `CONFIG_CACHY` | CachyOS's own defaults for a desktop | on |
 | the rest of CachyOS's base patch set (among it AMD P-state fixes) | fixes and tweaks carried ahead of upstream | used as they come with the tree; not listed one by one here |
@@ -86,30 +80,30 @@ are applied on top of the tree:
 
 | patch | what it does |
 |---|---|
-| `0001-bore-cachy.patch` | **BORE** (Burst-Oriented Response Enhancer, by Masahito Suzuki), version 7.0.2, rebased by CachyOS onto this tree. It keeps EEVDF and adds one idea: a task that has just used a long burst of CPU is given less priority for a while, and one that has been sleeping or waiting gets it back. A compiler job loses to the window you are dragging. 14 files, the core is `kernel/sched/bore.c`. |
+| `0001-bore-cachy.patch` | **BORE** (Burst-Oriented Response Enhancer, by Masahito Suzuki), version 7.0.4, rebased by CachyOS onto this tree. It keeps EEVDF and adds one idea: a task that has just used a long burst of CPU is given less priority for a while, and one that has been sleeping or waiting gets it back. A compiler job loses to the window you are dragging. 14 files, the core is `kernel/sched/bore.c`. |
 | `dkms-clang.patch` | Out-of-tree modules (DKMS: the NVIDIA driver, ZFS) are built with the compiler the kernel was built with. Without it a module build picks gcc and fails against a clang ThinLTO kernel. |
 
 What is **not** taken from CachyOS, on purpose: their periodic tick
 (this kernel stops the tick on idle CPUs), their transparent huge pages
 `always` (here: `madvise`), their alternative schedulers (PRJC), and
-their per-CPU builds (this kernel has three, described below).
+their per-CPU builds (this kernel has two, described below).
 
 ### From Omarchy
 
 [Omarchy](https://github.com/omacom/omarchy-pkgs)'s kernel carries about
-130 patches. Every one of them was looked at and given a verdict; the
+130 patches. Every one of them has a verdict; the
 whole review, one line per patch with its reason, is
-[`patchsets.list`](srcpkgs/xcyos-kernel/files/patchsets.list).
+[`patchsets.list`](recipe/linux-xcyos/files/patchsets.list).
 
 **5 taken.** Small, readable, and plain to judge:
 
 | patch | problem | what the patch changes |
 |---|---|---|
-| `0220-x86-amd-zen5-tlb-sizes` | Zen 5 reports its L2 TLB sizes in units of 32 entries; the kernel read them as single entries and showed, and sized against, the wrong numbers | three small hunks in `amd.c` and `common.c`; only the reported sizes change |
-| `0609-usb-typec-ucsi-recover-from-silent-ppm-completion` | a USB-C controller sometimes finishes a command without saying so, and the port stops responding | after a command timeout, look once before giving up; acts only on the path that failed before |
+| `0220-x86-amd-zen5-tlb-sizes` | Zen 5 reports its L2 TLB sizes in units of 32 entries; the kernel reads them as single entries and shows, and sizes against, the wrong numbers | three small hunks in `amd.c` and `common.c`; only the reported sizes change |
+| `0609-usb-typec-ucsi-recover-from-silent-ppm-completion` | a USB-C controller sometimes finishes a command without saying so, and the port stops responding | after a command timeout, look once before giving up; acts only on the failing path |
 | `0669-btusb-mt7927-13d3-3589-sapphire-x870ea` | the Bluetooth of an AM5 board (Sapphire X870EA) is not recognised | two lines in a device table |
 | `0708-pci-amd-acp-hd-audio-no-async-suspend` | on AMD laptops (Dragon Range, Fire Range) the audio coprocessor and HD Audio power up in a race after suspend, and sound is gone | a PCI quirk for two device ids |
-| `0801-amd-pmf-util-unbind-use-after-free` | amd-pmf kept a device pointer after the device was unbound | takes the pointer under the lock |
+| `0801-amd-pmf-util-unbind-use-after-free` | amd-pmf keeps a device pointer after the device is unbound | takes the pointer under the lock |
 
 **39 deferred**: possibly good, not yet safe to take. Scheduler changes
 without a description that do not apply beside BORE (6); zstd changes in
@@ -134,10 +128,10 @@ kernel sync stops before anything is written.
 ## Features, one by one
 
 Every option below is set in
-[`xcyos-tweaks.cfg`](srcpkgs/xcyos-kernel/files/xcyos-tweaks.cfg), with
+[`xcyos-tweaks.cfg`](recipe/linux-xcyos/files/xcyos-tweaks.cfg), with
 its reason beside it, on top of Void's own kernel configuration. The
-whole configuration the package was built with is
-[`config/config-7.3.9-xcyos_2`](config/config-7.3.9-xcyos_2).
+whole configuration a package was built with is in the running kernel at
+`/proc/config.gz`, and in `/boot/config-*`.
 
 ### Scheduling and latency
 
@@ -188,7 +182,7 @@ whole configuration the package was built with is
 | Compiler | clang with the integrated assembler, lld | |
 | Link-time optimisation | ThinLTO | inlining and dead-code removal across the whole kernel |
 | Optimisation | `-O3` | |
-| Instruction set and tuning | per build, see [Builds](#builds) | |
+| Instruction set and tuning | per build, see [Which build for which CPU](#which-build-for-which-cpu) | |
 | AutoFDO | supported by the recipe; no profile is shipped yet | a profile from a real workload lets the compiler lay out hot code; it has to be measured first |
 
 ### Hardware monitoring
@@ -203,7 +197,7 @@ Off: `DEBUG_PREEMPT`, `DEBUG_LIST`, `DEBUG_VIRTUAL`,
 accounting (`VIRT_CPU_ACCOUNTING_GEN`). They check or count on every
 hot path of every machine to help someone debugging a kernel. Kept: BTF,
 because sched_ext and BPF tools need it, and `/proc/config.gz`, so a
-running kernel can always say how it was built. `SLUB_DEBUG` support is
+running kernel can always say how it is built. `SLUB_DEBUG` support is
 compiled in, as in Void's kernel, and does nothing unless it is asked
 for on the kernel command line.
 
@@ -215,17 +209,19 @@ are on: `SCHED_BORE`, `LTO_CLANG_THIN`, `NO_HZ_IDLE`, `HZ_1000`,
 `TCP_CONG_BBR`, `NTSYNC`, `AMD_3D_VCACHE`, `IKCONFIG_PROC`,
 `DEBUG_INFO_BTF`, `SCHED_CLASS_EXT`, `CGROUP_DMEM`, `RCU_LAZY`,
 `SCHED_MC_PRIO`, `INTEL_HFI_THERMAL`, `X86_AMD_PSTATE`,
-`X86_INTEL_PSTATE`, `SYNC_FILE`, `DMABUF_HEAPS`, `DMABUF_HEAPS_SYSTEM`.
-It also stops when a debug check from the list above is still on, when
-BORE is not in the source, and when a native CPU setting leaks into the
-standard build. A source update cannot drop a feature without anyone
-seeing it.
+`X86_INTEL_PSTATE`, `SYNC_FILE`, `DMABUF_HEAPS`, `DMABUF_HEAPS_SYSTEM`,
+and the module signing and hardening options the
+[template](recipe/linux-xcyos/template) lists beside them. It also stops
+when any other line of `xcyos-tweaks.cfg` did not hold, when a debug check
+from the list above is still on, when BORE is not in the source, and when a
+native CPU setting leaks into `linux-xcyos`. A source update cannot drop a
+feature without anyone seeing it.
 
 ## Patches
 
-The files are in
-[`srcpkgs/xcyos-kernel/files/patches`](srcpkgs/xcyos-kernel/files/patches),
-staged there by the kernel sync after they applied to the exact source:
+`oxcy sync kernel` fetches the patches into `recipe/linux-xcyos/files/patches`
+after they applied to the exact source, so they are not files of this
+repository:
 
 ```
 0001-bore-cachy.patch                                        CachyOS/kernel-patches 7.3/sched
@@ -237,98 +233,37 @@ x-omarchy-0708-pci-amd-acp-hd-audio-no-async-suspend.patch
 x-omarchy-0801-amd-pmf-util-unbind-use-after-free.patch
 ```
 
-What each one does, and why the others were not taken, is in
+What each one does, and why the others are not taken, is in
 [Where every part comes from](#where-every-part-comes-from).
 
-## Builds
+## Which build for which CPU
 
-The same kernel is built three ways. This repository carries the
-standard one; the other two were generated from the same recipe.
-
-| build | compiled for | runs on |
+| CPU | works | the installer picks |
 |---|---|---|
-| `xcyos-kernel` (standard) | the x86-64 baseline, tuned for Zen 5 (`-mtune=znver5`) | every 64-bit x86 CPU |
-| `xcyos-kernel-v3` | `-march=x86-64-v3` (AVX2) | Zen 1 and newer, Haswell and newer |
-| `xcyos-kernel-znver5` | `-march=znver5` | Zen 5 only |
+| Zen 4 and Zen 5 (Ryzen 7000 and 9000, EPYC 9004 and 9005) | both | `linux-xcyos-zen`, with `linux-xcyos` in the boot menu beside it |
+| any other 64-bit x86 CPU | `linux-xcyos` | `linux-xcyos` |
 
-### Which build for which CPU
+**`linux-xcyos` works fully on every 64-bit x86 CPU.** "Tuned for Zen 5" means
+`-mtune=znver5`: the compiler orders and aligns the code for Zen 5, but it may
+only use the instructions of the x86-64 baseline, which every such CPU has.
+Every feature above is a kernel feature, not a Zen 5 one, and is the same on
+Zen 4 and on Intel. Only the Zen 5 TLB patch does nothing elsewhere, because
+it reads a value only Zen 5 reports.
 
-| CPU | works | recommended |
-|---|---|---|
-| Zen 5 (Ryzen 9000, 9950X3D) | all three | `xcyos-kernel-znver5` where it is built; otherwise the standard build, which carries the Zen 5 tuning |
-| Zen 4 (Ryzen 7000) | standard and v3 | `xcyos-kernel-v3`; the standard build works fully as well |
-| Zen 1 to Zen 3, Intel Haswell and newer | standard and v3 | `xcyos-kernel-v3` |
-| any other 64-bit x86 CPU | standard | standard |
+`linux-xcyos-zen` does **not** run on anything older than Zen 4: it uses
+instructions the others do not have.
 
-**The standard build works fully on Zen 4, and on every other 64-bit x86
-CPU.** "Tuned for Zen 5" means `-mtune=znver5`: the compiler orders and
-aligns the code for Zen 5, but it may only use the instructions of the
-x86-64 baseline, which every such CPU has. That is checked, not assumed:
-the configuration the package was built with says
-`CONFIG_X86_64_VERSION=1`, `CONFIG_GENERIC_CPU=y` and
-`# CONFIG_X86_NATIVE_CPU is not set`, and the build stops if a native
-setting leaks into the standard build. Every feature above is a kernel
-feature, not a Zen 5 one, and is the same on Zen 4 and on Intel. Only
-the Zen 5 TLB patch does nothing elsewhere, because it reads a value
-only Zen 5 reports.
-
-`xcyos-kernel-znver5` does **not** run on Zen 4 or older: it uses
-instructions only Zen 5 has.
-
-What is tested and what is not: 7.3.9 was installed and booted in the
-xcyOS lab on a Zen 5 host, standard and v3. It has
-not been booted on Zen 4 or Intel hardware; that it works there follows
-from the instruction set above. How much the tuning and the v3
-instruction set are worth has not been measured on either generation, so
-the recommendation follows the design, not a benchmark.
-
-## Installing a release
-
-The packages are for Void Linux on x86_64 with glibc, stock Void as much
-as xcyOS: they depend on nothing of xcyOS. From the directory with the
-packages of a release:
-
-```sh
-xbps-rindex -a *.xbps
-sudo xbps-install --repository=$PWD xcyos-kernel xcyos-kernel-headers
-```
-
-The kernel installs **beside** Void's own `linux` kernel and replaces
-nothing: the stock kernel stays installed and stays in the boot menu, so
-there is always a kernel to go back to. Void's own hooks do the rest, as
-for any Void kernel: dracut builds the initramfs, and the GRUB hook adds
-the entry. `xcyos-kernel-headers` is only needed for out-of-tree modules
-(DKMS); it brings clang and lld, because the kernel is built with them
-and a module must be built the same way.
-
-Going back:
-
-```sh
-sudo xbps-remove xcyos-kernel xcyos-kernel-headers
-sudo vkpurge rm 7.3.9-xcyos_2
-```
-
-As with every Void kernel, removing the package leaves the kernel's files
-in `/boot` and its modules in place; `vkpurge` removes them. Reboot into
-the stock kernel before removing the one that is running.
-
-What is verified for stock Void, and what is not yet: in a clean Void
-root (the `base-system` of 2026-12-18, kernel 6.18 beside it) the
-packages of 7.3.9-xcyos_1 installed with dependencies from Void's
-repository only, the dracut hook built the initramfs, the modules were
-where Void expects them, and the removal with `vkpurge` left the stock
-kernel alone. Not verified yet: a boot of this kernel on an installed
-stock Void, a DKMS build (the NVIDIA driver) on stock Void, and musl
-Void, which needs its own build.
-
-The packages were signed with the xcyOS key (the `.sig2` files).
+What is tested and what is not: `linux-xcyos` boots in the virtual machines of
+the xcyOS lab. `linux-xcyos-zen` is built but waits for its first boot, which
+needs real Zen 4 or Zen 5 hardware. How much the tuning is worth has not been
+measured, so the choice follows the design, not a benchmark.
 
 ## Runtime settings: xcyos-kernel-tuning
 
 A kernel is half of it; a few settings are made at runtime.
 [`srcpkgs/xcyos-kernel-tuning`](srcpkgs/xcyos-kernel-tuning) is a package
 of two plain files for stock Void, with no program, no service and
-nothing of xcyOS in it (xcyOS ships the same values with its own
+nothing of xcyOS in it (xcyOS has the same values in its own
 defaults):
 
 | file | what it sets |
@@ -345,20 +280,24 @@ power for no measured gain.
 
 ## Building it
 
-The recipe is an xbps-src template. In a
+On a Void machine with the xcyOS source tree, `oxcy` does the whole build:
+
+```sh
+oxcy sync kernel --locked    # exactly the inputs of upstream.env, every sha256 checked
+oxcy build                   # xbps-src, both kernels
+```
+
+`oxcy sync kernel` without `--locked` resolves the newest source, applies every
+patch for real and writes a new `upstream.env`.
+
+The settings package is a plain xbps-src template. In a
 [void-packages](https://github.com/void-linux/void-packages) checkout:
 
 ```sh
-cp -r srcpkgs/xcyos-kernel srcpkgs/xcyos-kernel-tuning /path/to/void-packages/srcpkgs/
+cp -r srcpkgs/xcyos-kernel-tuning /path/to/void-packages/srcpkgs/
 cd /path/to/void-packages
-./xbps-src pkg xcyos-kernel
 ./xbps-src pkg xcyos-kernel-tuning
 ```
-
-On xcyOS the toolchain does the same with `oxcy sync kernel` (resolve the
-newest source, apply every patch for real, write `upstream.env`) and
-`oxcy build`. [`docs/KERNEL.md`](docs/KERNEL.md) describes the flow of
-this earlier version.
 
 ## Experiments
 
@@ -367,9 +306,10 @@ An experiment is a branch: a change to `xcyos-tweaks.cfg`, a patch in
 the template, or a value in the tuning package. A change is kept on a
 measurement, before and after, on the same machine (`oxcy bench`, and the
 suite in `/usr/share/xcyos/perf` on an installed xcyOS), never on
-expectation. Candidates that are open: an AutoFDO profile, the znver5
-build against the standard one on Zen 5, a Zen 4 build, the deferred
-Omarchy series once they have upstream review.
+expectation. Candidates that are open: an AutoFDO profile, `linux-xcyos-zen`
+against `linux-xcyos` on Zen 4 and Zen 5, the deferred Omarchy series once
+they have upstream review. [docs/IDEAS.md](docs/IDEAS.md) holds the rest, each
+with its verdict.
 
 ## Licence
 

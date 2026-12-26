@@ -4,7 +4,7 @@ Copyright (c) 2026 xCy and the xcyOS contributors (https://os.xcy.cx)
 What is in this repository, and under which terms
 --------------------------------------------------
 
-* recipe/ (the current recipe) and srcpkgs/ (the earlier 7.3.9): xbps-src
+* recipe/ and srcpkgs/: xbps-src
   templates and their files, BSD-2-Clause (LICENSE), as Void's own are.
   The kernel templates are adapted from void-packages, srcpkgs/linux6.18
   and srcpkgs/linux7.3 (COPYING.void-packages). A template fetches its
@@ -14,25 +14,19 @@ What is in this repository, and under which terms
   (https://www.gnu.org/licenses/gpl-3.0.html). Their letters are outlines
   of the fonts Geist, Geist Mono and Doto (OFL-1.1).
 
-Files of others in this tree
-----------------------------
+Files of others
+---------------
 
-* srcpkgs/xcyos-kernel/files/patches/0001-bore-cachy.patch (BORE, by
-  Masahito Suzuki, rebased by CachyOS) and dkms-clang.patch: from
-  CachyOS/kernel-patches. Patches to the Linux kernel: GPL-2.0-only
-  (LICENSE-GPL-2.0).
-* srcpkgs/xcyos-kernel/files/patches/x-omarchy-*.patch: from
-  omacom/omarchy-pkgs (pkgbuilds/linux-omarchy), at the commit named in
-  files/patchsets.list, where no author is named. Patches to the Linux
+* The patches are not files of this repository: the recipe names each by its
+  address, commit and checksum, and a build fetches them. 0001-bore-cachy.patch
+  (BORE, by Masahito Suzuki, rebased by CachyOS) and dkms-clang.patch come from
+  CachyOS/kernel-patches; x-omarchy-*.patch from omacom/omarchy-pkgs
+  (pkgbuilds/linux-omarchy), where no author is named. Patches to the Linux
   kernel: GPL-2.0-only (LICENSE-GPL-2.0).
-* srcpkgs/xcyos-kernel/files/x86_64-dotconfig and mv-debug: from
-  void-linux/void-packages (srcpkgs/linux7.3/files). BSD-2-Clause, the
-  Void Linux team (COPYING.void-packages); the configuration describes a
-  GPL-2.0-only kernel.
 
 Not in this repository
 ----------------------
 
-The source of oxcy, the xcyOS system tool (GPL-3.0-or-later). When its
-packages are published, each has its source beside it, in a -source.tar on
+The source of oxcy, the xcyOS system tool (GPL-3.0-or-later). Each of its
+packages has its source beside it, in a -source.tar on
 https://github.com/xcyOS/pkgs/releases.

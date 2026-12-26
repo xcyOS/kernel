@@ -1,15 +1,11 @@
-# Prospectus: the kernel and a Void-native runtime, checked
-
-> This page describes the earlier 7.3.9-xcyos_2 recipe; its `xcy` commands are
-> now `oxcy`. The current recipe is in [`recipe/`](../recipe).
+# Ideas for the kernel and a Void-native runtime, checked
 
 Where this kernel could go next, for any mix of Intel, AMD and NVIDIA
 hardware and any Wayland compositor, using only what stock Void Linux
 has (runit, eudev, sysctl.d, cgroup v2, Void's own packages).
 
-This is a reviewed list, not a promise. Every idea was checked against
-the configuration the 7.3.9 package was built with
-([`config/`](../config)) and against Void, and has a verdict:
+This is a reviewed list, not a promise. Every idea is checked against
+the [recipe](../recipe) and against Void, and has a verdict:
 
 * **in**: already in the kernel or the tuning package
 * **measure**: plausible; goes in only on a before and after measurement
@@ -25,18 +21,18 @@ machine, never on expectation.
 | clang, ThinLTO, `-O3`, `dkms-clang.patch` | in | |
 | BORE, with sched_ext and BTF for BPF schedulers | in | |
 | Full preemption, switchable (`PREEMPT_DYNAMIC`), 1000 Hz, high-resolution timers, `NO_HZ_IDLE`, lazy RCU | in | full is already the default; nothing has to set it at boot |
-| Intel HFI and preferred cores (`INTEL_HFI_THERMAL`, `SCHED_MC_PRIO`) | in | asserted by the build since revision 2 |
+| Intel HFI and preferred cores (`INTEL_HFI_THERMAL`, `SCHED_MC_PRIO`) | in | asserted by the build |
 | amd-pstate in active mode, 3D V-Cache driver | in | |
 | `SYNC_FILE`, the DRM scheduler | in | the DRM scheduler is a module the GPU drivers pull in |
-| DMA-BUF heaps (system and CMA) | in | since revision 2 |
+| DMA-BUF heaps (system and CMA) | in | |
 | `HMM_MIRROR`, `ZONE_DEVICE`, PASID, ATS | in | what NVIDIA's modules need |
 | Multi-gen LRU, THP `madvise`, zram with zstd and lz4, zram writeback | in | zram is built in, not a module; that changes nothing for its use |
 | NTSYNC, io_uring, BBR, ADIOS | in | |
 | `INIT_ON_ALLOC_DEFAULT_ON`, `BPF_JIT_ALWAYS_ON` | in | Void's defaults, kept. Zeroing every allocation is hardening with a cost, not a free one: a candidate to measure |
-| "x86-64-v3 as the baseline of the distributed package" | no | the standard package is the x86-64 baseline and runs everywhere; v3 is a second build. Making v3 the only build would lock out older CPUs for an unmeasured gain |
-| `XBPS_OPT_NATIVE=1` for a local `-march=native` build | measure | the recipe already has per-CPU builds (v3, znver5); a native switch for local builders is small to add |
+| "x86-64-v3 as the baseline of the distributed package" | no | `linux-xcyos` is the x86-64 baseline and runs everywhere. A v3 baseline would lock out older CPUs for an unmeasured gain |
+| `XBPS_OPT_NATIVE=1` for a local `-march=native` build | measure | the recipe has a build for Zen 4 and Zen 5; a native switch for local builders is small to add |
 | `CONFIG_DRM_LEASE` | no | no such option: DRM leases are part of the DRM core |
-| `CONFIG_CMA_SIZE_MBYTES=256` | measure | reserves 256 MiB of RAM on every machine for the CMA heap; today it is 0 and the heap allocates on demand |
+| `CONFIG_CMA_SIZE_MBYTES=256` | measure | reserves 256 MiB of RAM on every machine for the CMA heap; without it the heap allocates on demand |
 | `CONFIG_ZRAM_DEF_COMP_LZ4`, `CONFIG_ZRAM_MEMORY_TRACKING` | no | the algorithm is chosen at runtime; memory tracking is a debugging aid |
 | `CONFIG_NET_SCH_FQ=y`, `DEFAULT_FQ` | no | fq is available as a module; the tuning package uses cake, which also isolates flows |
 | `INPUT_EVBUG`, `IRQSOFF_TRACER` off | in | already off |
@@ -88,7 +84,7 @@ their runit service, documented, nothing of ours.
 
 1. One change at a time, on a branch.
 2. Measured before and after on the same machine and the same workload,
-   with the noise of two runs of the same state known (`xcy bench`, the
+   with the noise of two runs of the same state known (`oxcy bench`, the
    suite in `/usr/share/xcyos/perf` on xcyOS, or the scripts of that
    suite on stock Void).
 3. Kept when the gain is larger than the noise and nothing else got
@@ -98,12 +94,10 @@ their runit service, documented, nothing of ours.
 
 ## 4. Open work, in order
 
-1. A boot test of the kernel on an installed stock Void, and a DKMS
-   build (the NVIDIA driver) there.
-2. A signed package repository as the release, so a Void system adds one
-   line and verifies what it installs.
+1. A first boot of `linux-xcyos-zen` on real Zen 4 and Zen 5 hardware.
+2. A boot test on an installed stock Void, and a DKMS build (the NVIDIA
+   driver) there.
 3. Measurements of the "to measure" list above, starting with the
    reclaim sysctls and `scx_lavd` against BORE.
 4. A musl build.
-5. An AutoFDO profile; the znver5 build against the standard one on
-   Zen 5; a Zen 4 build.
+5. An AutoFDO profile; `linux-xcyos-zen` against `linux-xcyos` on Zen 5.
